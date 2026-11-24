@@ -1,0 +1,13 @@
+{
+  "name": "rfc-methodology",
+  "version": "0.1.0",
+  "description": "Lean, decision-centric, evidence-grounded RFC methodology delivered as an Agent Skill, with template and zero-dependency linter.",
+  "type": "module",
+  "private": true,
+  "bin": {
+    "rfc-lint": "./skill/lint.mjs"
+  },
+  "scripts": {
+    "lint": "node skill/lint.mjs"
+  }
+}
