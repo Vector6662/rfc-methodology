@@ -2,38 +2,44 @@
 
 一个**研发仓库**,产出一套 RFC(设计决策文档)方法论的**工具链 + Agent Skill**。
 
-设计哲学、方案讨论与依据留在本仓库(`design/`),**不随 skill 交付给模型**;
-交付物(`skill/`)只含清晰指令、模板与校验器——模型只拿到"必要的上下文"。
+设计哲学与方案讨论留在 `design/`,**不随 skill 交付给模型**;交付物(`skill/`)只含清晰
+指令、模板与校验器。结构术语用中文(已定),提示/规则用英文(便于各模型/工具)。
 
 ## 布局
 
 | 路径 | 作用 |
 |---|---|
-| `skill/` | **交付物**。安装为全局 skill 后供任意工程/模型使用 |
-| `skill/SKILL.md` | 精简入口指令(指向模板,不复制结构/规则) |
-| `skill/template.md` | RFC 模板;结构与写作规则写在注释里,填完即删 |
-| `skill/lint.mjs` | 零依赖结构校验器 |
-| `design/` | **仓库内部**,不交付:血统、事实依据、MADR 解读、方案讨论 |
+| `skill/schema.mjs` | **唯一真源**:章节、枚举、槽、提示、规则 |
+| `skill/lint.mjs` | 通用校验器(读 `schema.mjs`,零依赖) |
+| `skill/template.md` | **由 schema 生成**,勿手改 |
+| `skill/SKILL.md` | 精简入口指令 |
+| `scripts/generate-template.mjs` | `schema.mjs` → `skill/template.md` |
+| `scripts/install.mjs` | 复制 `skill/` 到各 CLI 的 skill 目录 |
+| `test/` | 一致性(模板=生成)+ lint 回归 |
+| `design/` | 仓库内部:动机、决策、调研(不交付) |
 
-## 安装为全局 skill
-
-把 `skill/` 作为名为 `rfc` 的全局 skill 提供给 agent host。例如 OpenCode:
-
-```sh
-mkdir -p ~/.config/opencode/skills
-ln -s "$PWD/skill" ~/.config/opencode/skills/rfc
-```
-
-之后在任意工程里,模型写/审 RFC 时触发 `rfc` skill。RFC 存放于各工程根目录的 `rfcs/`。
-
-## 校验
+## 开发
 
 ```sh
-node ~/.config/opencode/skills/rfc/lint.mjs rfcs/*.md
+node scripts/generate-template.mjs   # 改 schema.mjs 后重新生成模板
+node --test                          # 模板一致性 + lint 回归
+node skill/lint.mjs rfcs/*.md        # 校验 RFC
 ```
 
-ERROR 必须修复;WARN 提示过程混入、超长或 phase 重述决策。
+改 `schema.mjs` 是唯一入口;`template.md` 与 `lint.mjs` 都从它派生,一致性由测试守护
+(改了 schema 忘了重新生成 → `node --test` 失败,与 mmt 的 dist bundle 一致性测试同套路)。
+
+## 安装为各 CLI 的 skill(复制,非 symlink)
+
+```sh
+node scripts/install.mjs             # 装到 Claude Code / OpenCode / Codex
+node scripts/install.mjs --dry-run   # 预览目标路径
+```
+
+- 目标:`~/.claude/skills/rfc`、`~/.config/opencode/skills/rfc`、`~/.agents/skills/rfc`(Codex;OpenCode 亦兼容读取)。
+- Cursor 的全局 skill 路径未确认,暂不纳入。
+- 用复制而非 symlink;**改动后需重新运行**以更新各处副本。
 
 ## 状态
 
-schema 已 Accepted;设计演进与依据见 `design/`。许可证待定。
+schema 已 Accepted;暂不版本化(未进入稳定阶段)。设计演进与依据见 `design/`。许可证待定。

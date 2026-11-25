@@ -1,60 +1,62 @@
 <!--
-RFC 写作规则(填好后删除本注释块):
-- 决策正向陈述("做什么");"不做什么"进 §3,或作为某决策的"否决备选"。
-- 过程→结论折叠:"曾担心…后来发现…"只保留"所以"+一句事实。
-- 事实可溯源、可证伪;做不到的标注"推断",不写成既定事实。
-- 状态(§5,会变)与事实(§4,稳定)分离;改代码原则上只动 §5。
-- 一个事实只写一处,引用而非复制。
-- 功能型 RFC ≤150 行健康,>250 行告警。
-状态机:Draft → Accepted → Implemented → Verified(+ Superseded)。
-  Accepted=决策已定、未必有代码;Implemented=有代码+离线测试;Verified=真实环境跑通。
-写完校验:node <此 skill 目录>/lint.mjs 本文件
+RFC authoring rules (delete this block once filled):
+- State decisions positively ("what to do"); put "what NOT to do" in §3 or as a Decision's rejected alternative.
+- Fold process into conclusion: keep only the "so …" plus one grounding fact; drop the "we worried X, then found Y" narrative.
+- Facts must be traceable and falsifiable; mark anything unsourced as "inferred", never as established fact.
+- Separate status (§5, changes) from facts (§4, stable); editing code normally touches only §5.
+- One fact, one place — reference, do not copy.
+- A functional RFC ≤150 lines is healthy; >250 triggers a warning.
+Status machine: Draft → Accepted → Implemented → Verified (+ Superseded). Accepted = decided, maybe no code yet; Implemented = code + offline tests; Verified = passed in a real environment.
+Validate: node <this skill dir>/lint.mjs <this file>
 -->
 
-# <一句话标题:问题 + 方案>
+# <one-line title: problem + solution>
 
 | | |
 |---|---|
-| 状态 | Draft |
-| 最后更新 | YYYY-MM-DD |
-| 相关 | <链接到其他 RFC / 代码入口> |
+| Status | Draft |
+| Updated | YYYY-MM-DD |
+| Related | <links to other RFCs / code entry points> |
 
-## 1. 背景与动机
+## 1. Background & Motivation
 
-<为什么做这件事、痛点是什么。1–3 段,讲问题,不讲方案。>
+<!-- Why this exists and the pain. State the problem, not the solution. 1–3 paragraphs. -->
 
-## 2. 决策
+<...>
 
-<!-- 每条决策一个 ### Decision N,正向短句声明"要做什么"。 -->
+## 2. Decisions
 
-### Decision 1: <声明"要做什么">
+<!-- The core. One "### Decision N" per decision, with a positive short title. -->
 
-**依据**:<可验证事实 / 官方行为 / 实测结果,引用 §4;权衡型决策写明权衡维度>
-**否决备选**:<曾考虑 X,因 Y 不采用;无则写"无">
-**副作用**:<新成本 / 新约束 / 必须配套做的事;可删此行>
+### Decision 1: <...>
 
-## 3. 边界与非目标
+**Basis**:<Verifiable fact / official behavior / measured result (reference §4); for trade-offs, name the dimensions weighed.>
+**Rejected alternatives**:<Considered X, rejected because Y; write "none" if there are none.>
+**Side effects**:<New cost / new constraint / required follow-up; delete this line if none.>
 
-- 负责:<…>
-- 不负责:<把散落的否定式收编到这里>
+## 3. Scope & Non-goals
 
-## 4. 事实
+<!-- In scope: … / Out of scope: … (the single home for every "what we do NOT do"). -->
 
-<!-- 可溯源的硬证据;§2 的"依据"引用这里。 -->
+<...>
 
-- <官方链接 + 关键结论 / 实测样例 / run ID>
+## 4. Facts
 
-## 5. 实现状态
+<!-- Traceable hard evidence: official links + key conclusions, measured samples, run IDs. The §2 "Basis" references here. -->
 
-<!-- 按可独立验证的 phase 分解。phase 只写如何实现、如何验证,不要复制第 2 节的结论。 -->
+<...>
 
-整体:Draft
+## 5. Implementation Status
 
-### Phase 1: <可独立验证的目标>
+Overall:Draft
 
-- 状态:Draft
-- 验证:<判据 / 测试 / 真实链路>
+### Phase 1: <...>
 
-## 6. 未决问题
+- Status:Draft
+- Verification:<Acceptance criterion / test / real link>
 
-- <仍需外部确认或拍板的事项;关闭后移入 §2 或 §4>
+## 6. Open Questions
+
+<!-- Still needs external confirmation or a call; move into §2 or §4 once closed. -->
+
+<...>

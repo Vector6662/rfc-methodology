@@ -1,125 +1,118 @@
 #!/usr/bin/env node
-// Zero-dependency structural linter for RFCs following the rfc-methodology schema.
-// Usage: node lint.mjs <rfc.md> [more.md ...]
-// Exit 1 if any file has ERRORs; WARNs do not fail.
+// Generic structural linter for RFCs. All rules come from ./schema.mjs
+// (the single source of truth); this file is just the interpreter + CLI.
+// Usage: node lint.mjs <rfc.md> [more.md ...]   Exit 1 if any ERROR.
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { schema } from './schema.mjs';
 
-const STATUS = ['Draft', 'Accepted', 'Implemented', 'Verified', 'Superseded'];
-const SECTIONS = [
-  { n: 1, name: '背景与动机' },
-  { n: 2, name: '决策' },
-  { n: 3, name: '边界与非目标' },
-  { n: 4, name: '事实' },
-  { n: 5, name: '实现状态' },
-  { n: 6, name: '未决问题' },
-];
-
-function lintFile(path) {
+export function lint(text) {
   const errors = [];
   const warnings = [];
-  let text;
-  try {
-    text = readFileSync(path, 'utf8');
-  } catch {
-    return { path, errors: ['无法读取文件'], warnings: [] };
-  }
+  const push = (sev, msg) => (sev === 'warn' ? warnings : errors).push(msg);
   const lines = text.split(/\r?\n/);
 
-  if (!lines.some((l) => /^#\s+\S/.test(l))) errors.push('缺少一级标题 "# <标题>"');
-
-  const statusLine = lines.find((l) => /^\|\s*状态\s*\|/.test(l));
-  if (!statusLine) errors.push('缺少元数据行 "| 状态 | … |"');
-  else if (!STATUS.some((s) => statusLine.includes(s))) {
-    errors.push(`状态必须是 ${STATUS.join(' / ')} 之一`);
-  }
-  if (!lines.some((l) => /^\|\s*最后更新\s*\|/.test(l))) {
-    warnings.push('缺少元数据行 "| 最后更新 | YYYY-MM-DD |"');
+  if (schema.titleRequired && !lines.some((l) => /^#\s+\S/.test(l))) {
+    errors.push('Missing H1 title "# <title>"');
   }
 
-  const positions = SECTIONS.map((s) => ({
-    ...s,
-    idx: lines.findIndex((l) => new RegExp(`^##\\s*${s.n}\\.\\s`).test(l)),
+  for (const m of schema.meta) {
+    const row = lines.find((l) => new RegExp(`^\\|\\s*${m.key}\\s*\\|`).test(l));
+    if (!row) { push(m.required ? 'error' : 'warn', `Missing metadata row "| ${m.key} | … |"`); continue; }
+    if (m.enum && !m.enum.some((v) => row.includes(v))) {
+      errors.push(`"${m.key}" must be one of ${m.enum.join(' / ')}`);
+    }
+  }
+
+  const positions = schema.sections.map((s) => ({
+    ...s, idx: lines.findIndex((l) => new RegExp(`^##\\s*${s.n}\\.\\s`).test(l)),
   }));
-  for (const s of positions) {
-    if (s.idx === -1) errors.push(`缺少第 ${s.n} 节(${s.name})`);
-  }
+  for (const s of positions) if (s.idx === -1) errors.push(`Missing section ${s.n} (${s.name})`);
   const present = positions.filter((s) => s.idx !== -1);
   for (let i = 1; i < present.length; i++) {
     if (present[i].idx < present[i - 1].idx) {
-      errors.push(`章节顺序错误:第 ${present[i].n} 节出现在第 ${present[i - 1].n} 节之前`);
+      errors.push(`Section order wrong: section ${present[i].n} appears before ${present[i - 1].n}`);
       break;
     }
   }
 
-  const sectionBody = (n) => {
-    const start = positions.find((s) => s.n === n)?.idx ?? -1;
-    if (start === -1) return null;
-    const next = positions
-      .map((s) => s.idx)
-      .filter((i) => i > start)
-      .sort((a, b) => a - b)[0] ?? lines.length;
-    return lines.slice(start + 1, next);
+  const bodyOf = (n) => {
+    const s = positions.find((p) => p.n === n);
+    if (!s || s.idx === -1) return null;
+    const next = positions.map((p) => p.idx).filter((i) => i > s.idx).sort((a, b) => a - b)[0] ?? lines.length;
+    return lines.slice(s.idx + 1, next);
   };
-
-  const blocks = (body, re) => {
-    const heads = body
-      .map((l, i) => ({ l, i }))
-      .filter((x) => re.test(x.l));
+  const blocksOf = (body, heading) => {
+    const re = new RegExp(`^###\\s+${heading}\\s+`, 'i');
+    const heads = body.map((l, i) => ({ l, i })).filter((x) => re.test(x.l));
     return heads.map((h, k) => ({
       label: body[h.i].trim(),
       text: body.slice(h.i, k + 1 < heads.length ? heads[k + 1].i : body.length).join('\n'),
     }));
   };
 
-  const b2 = sectionBody(2);
-  if (b2) {
-    const decisions = blocks(b2, /^###\s+Decision\s+/i);
-    if (decisions.length === 0) errors.push('第 2 节至少需要一个 "### Decision N: …"');
-    for (const d of decisions) {
-      if (!/\*\*依据\*\*/.test(d.text)) errors.push(`"${d.label}" 缺少 **依据**`);
-      if (!/\*\*否决备选\*\*/.test(d.text)) warnings.push(`"${d.label}" 建议写 **否决备选**(无则写"无")`);
-    }
-  }
+  for (const s of schema.sections) {
+    const body = bodyOf(s.n);
+    if (!body) continue;
 
-  const b5 = sectionBody(5);
-  if (b5) {
-    if (!b5.some((l) => /^整体\s*[:：]/.test(l.trim()))) {
-      warnings.push('第 5 节建议有 "整体:<状态>" 行');
-    }
-    const phases = blocks(b5, /^###\s+Phase\s+/i);
-    if (phases.length === 0) errors.push('第 5 节至少需要一个 "### Phase N: …"');
-    for (const p of phases) {
-      const stMatch = p.text.match(/状态\s*[:：]\s*(.+)/);
-      if (!stMatch) errors.push(`"${p.label}" 缺少 "状态:"`);
-      else if (!STATUS.some((s) => stMatch[1].includes(s))) {
-        errors.push(`"${p.label}" 的状态必须是 ${STATUS.join(' / ')} 之一`);
-      }
-      if (!/验证\s*[:：]/.test(p.text)) errors.push(`"${p.label}" 缺少 "验证:"`);
-      if (/\*\*依据\*\*|否决备选|副作用/.test(p.text)) {
-        warnings.push(`"${p.label}" 疑似重述决策内容;phase 只写如何实现与验证`);
+    for (const p of (s.pre ?? [])) {
+      const line = body.find((l) => new RegExp(`^${p.label}\\s*[:：]`).test(l.trim()));
+      if (!line) push(p.severity || 'error', `Section ${s.n}: missing "${p.label}:" line`);
+      else if (p.enum && !p.enum.some((v) => line.includes(v))) {
+        errors.push(`Section ${s.n} "${p.label}" must be one of ${p.enum.join(' / ')}`);
       }
     }
+
+    const r = s.repeat;
+    if (!r) continue;
+    const blocks = blocksOf(body, r.heading);
+    if (blocks.length < (r.minCount ?? 0)) {
+      errors.push(`Section ${s.n} needs at least ${r.minCount} "### ${r.heading} N: …"`);
+    }
+    for (const b of blocks) {
+      for (const slot of (r.slots ?? [])) {
+        if (!new RegExp(`\\*\\*${slot.label}\\*\\*`).test(b.text)) {
+          push(slot.required ? 'error' : (slot.severity || 'warn'), `"${b.label}" missing **${slot.label}**`);
+        }
+      }
+      for (const f of (r.fields ?? [])) {
+        const mt = b.text.match(new RegExp(`${f.label}\\s*[:：]\\s*(.+)`));
+        if (!mt) push(f.required ? 'error' : 'warn', `"${b.label}" missing "${f.label}:"`);
+        else if (f.enum && !f.enum.some((v) => mt[1].includes(v))) {
+          errors.push(`"${b.label}" "${f.label}" must be one of ${f.enum.join(' / ')}`);
+        }
+      }
+      for (const tok of (r.forbidTokens ?? [])) {
+        if (b.text.includes(tok)) { warnings.push(`"${b.label}" looks like it restates a decision (found "${tok}")`); break; }
+      }
+    }
   }
 
-  if (lines.length > 250) {
-    warnings.push(`文档 ${lines.length} 行,超过 250 行预算,检查是否混入了过程 / 重复`);
+  if (schema.maxLines && lines.length > schema.maxLines) {
+    warnings.push(`${lines.length} lines, over the ${schema.maxLines}-line budget — check for process/duplication`);
   }
 
-  return { path, errors, warnings };
+  return { errors, warnings };
 }
 
-const files = process.argv.slice(2);
-if (files.length === 0) {
-  console.error('用法: node lint.mjs <rfc.md> [更多.md ...]');
-  process.exit(2);
+export function lintFile(path) {
+  let text;
+  try { text = readFileSync(path, 'utf8'); } catch { return { path, errors: ['cannot read file'], warnings: [] }; }
+  return { path, ...lint(text) };
 }
-let failed = false;
-for (const f of files) {
-  const { path, errors, warnings } = lintFile(f);
-  if (errors.length) failed = true;
-  const mark = errors.length ? '✗' : warnings.length ? '⚠' : '✓';
-  console.log(`${mark} ${path}`);
-  for (const e of errors) console.log(`  ERROR: ${e}`);
-  for (const w of warnings) console.log(`  WARN:  ${w}`);
+
+function main(argv) {
+  const files = argv.slice(2);
+  if (files.length === 0) { console.error('usage: node lint.mjs <rfc.md> [more.md ...]'); process.exit(2); }
+  let failed = false;
+  for (const f of files) {
+    const { path, errors, warnings } = lintFile(f);
+    if (errors.length) failed = true;
+    console.log(`${errors.length ? '✗' : warnings.length ? '⚠' : '✓'} ${path}`);
+    for (const e of errors) console.log(`  ERROR: ${e}`);
+    for (const w of warnings) console.log(`  WARN:  ${w}`);
+  }
+  process.exit(failed ? 1 : 0);
 }
-process.exit(failed ? 1 : 0);
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) main(process.argv);
