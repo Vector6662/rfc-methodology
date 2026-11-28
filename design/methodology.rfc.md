@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Status | Accepted |
-| Updated | 2026-11-25 |
+| Updated | 2026-11-27 |
 | Related | prior-art.md (lineage/facts), background.md (AI-era survey & insights), madr-analysis.md (MADR mapping), ../skill/ (the deliverable) |
 
 > This file documents the methodology using the methodology's own RFC format
@@ -76,6 +76,18 @@ One `### Decision N` per decision, carrying Decision / Basis / Rejected alternat
 **Basis**: a skill's description is the only resident context, the body loads on demand = minimal footprint; a methodology is "implemented" only with a copyable artifact + an automated check (inspired by MADR's npm = template + markdownlint; four-layer model in `background.md`).
 **Rejected alternatives**: submodule install (the author prefers a global install); putting design philosophy into the skill (adds context, misleads the model).
 **Side effects**: skill and design are separated → avoid duplication via "reference, not copy".
+
+### Decision 9: Number RFCs and reviews by filename (rfc-NNN, review-rfc-NNN)
+
+**Basis**: a stable short handle for cross-reference; the linter uses the name pattern to tell RFCs from reviews/drafts, validating only `rfc-NNN-*.md` (see `../skill/schema.mjs`).
+**Rejected alternatives**: per-RFC subdirectories with internal numbered files (heavier); no numbering (hard to cross-reference).
+**Side effects**: the author picks the next free number.
+
+### Decision 10: Reviews are a separate, non-schema-linted log, created once phases are implemented
+
+**Basis**: real verification happens after implementation; an independent issue-tracking log keeps findings addressable and drives RFC updates (pattern proven in prior use). The linter skips review docs by name. A review is user-initiated — the model must not start one unprompted.
+**Rejected alternatives**: fold review findings into the RFC itself (bloats it, mixes decisions with transient findings); schema-lint reviews (a flexible log gains little).
+**Side effects**: a review and its RFC can drift → the review must write accepted changes back into the RFC.
 
 ## 3. Scope & Non-goals
 

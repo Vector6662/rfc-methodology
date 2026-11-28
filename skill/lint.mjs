@@ -4,6 +4,7 @@
 // Usage: node lint.mjs <rfc.md> [more.md ...]   Exit 1 if any ERROR.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { basename } from 'node:path';
 import { schema } from './schema.mjs';
 
 export function lint(text) {
@@ -95,7 +96,12 @@ export function lint(text) {
   return { errors, warnings };
 }
 
+export function isRfcFile(filename) {
+  return new RegExp(schema.rfcFileName.pattern).test(basename(filename));
+}
+
 export function lintFile(path) {
+  if (!isRfcFile(path)) return { path, skipped: true };
   let text;
   try { text = readFileSync(path, 'utf8'); } catch { return { path, errors: ['cannot read file'], warnings: [] }; }
   return { path, ...lint(text) };
@@ -106,7 +112,9 @@ function main(argv) {
   if (files.length === 0) { console.error('usage: node lint.mjs <rfc.md> [more.md ...]'); process.exit(2); }
   let failed = false;
   for (const f of files) {
-    const { path, errors, warnings } = lintFile(f);
+    const res = lintFile(f);
+    if (res.skipped) { console.log(`⊘ ${res.path} — skipped (not an ${schema.rfcFileName.example} style name)`); continue; }
+    const { path, errors, warnings } = res;
     if (errors.length) failed = true;
     console.log(`${errors.length ? '✗' : warnings.length ? '⚠' : '✓'} ${path}`);
     for (const e of errors) console.log(`  ERROR: ${e}`);

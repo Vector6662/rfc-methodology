@@ -7,6 +7,11 @@ export const schema = {
   titleRequired: true,
   maxLines: 250,
 
+  // File-naming conventions. The linter uses rfcFileName to tell RFCs apart from
+  // review docs / drafts: only RFC files are validated against this schema.
+  rfcFileName: { pattern: '^rfc-\\d{3}-.+\\.md$', example: 'rfc-001-my-decision.md' },
+  reviewFileName: { pattern: '^review-rfc-\\d{3}-.+\\.md$', example: 'review-rfc-001-my-decision.md' },
+
   meta: [
     { key: 'Status', required: true, enum: STATUS },
     { key: 'Updated', required: false, placeholder: 'YYYY-MM-DD' },

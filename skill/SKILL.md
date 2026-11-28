@@ -3,40 +3,53 @@ name: rfc
 description: >-
   Write, update, or review an RFC (a design-decision document). Use when
   creating or editing any file under the project's rfcs/ directory, recording a
-  design decision, or checking an RFC for conformance. Ships a template and a
+  design decision, or reviewing an implemented RFC. Ships templates and a
   zero-dependency linter.
 ---
 
 # RFC skill
 
 RFCs (design-decision documents) live in the project's root `rfcs/` directory.
-This skill gives you a starting template and a conformance linter.
 
-## How to write an RFC
+## Naming
 
-1. Copy this skill's `template.md` to `rfcs/<name>.md`.
-2. Fill it in. The structure and authoring rules live in the template's top
-   comment — follow them; they are not repeated here (one fact, one place).
-3. Validate before finishing (see below); fix every ERROR.
+- RFC: `rfcs/rfc-NNN-<slug>.md` — `NNN` is a zero-padded 3-digit number; use the
+  next unused one (rfc-001, rfc-002, …).
+- Review: `rfcs/review-rfc-NNN-<slug>.md` — a review of the RFC with that number.
 
-## How to use the linter
+## Write an RFC
 
-- The linter is `lint.mjs`, in this skill's own directory (next to this file).
-  It is zero-dependency Node and only needs `node` on PATH.
-- Run it on your RFC (accepts several files or a glob):
+1. Copy this skill's `template.md` to `rfcs/rfc-NNN-<slug>.md`.
+2. Fill it in. Structure and authoring rules live in the template's top comment.
+3. Validate (see "Linter"); fix every ERROR.
 
-  ```sh
-  node <this-skill-dir>/lint.mjs rfcs/<name>.md
-  ```
+## Review an RFC
 
-- Each file is marked `✓` (clean), `⚠` (warnings only), or `✗` (has errors):
-  - **ERROR** — violates the schema. Fix and re-run until `✓`/`⚠`.
-  - **WARN** — advisory, e.g. missing `Rejected alternatives`, a phase that
-    restates a decision, or the doc exceeding 250 lines. Address if it applies.
-- Exit code is `1` if any file has an ERROR, else `0`. Use it in CI if desired.
+**Only when the user explicitly asks. Never start a review on your own** — an RFC
+having implemented phases is not, by itself, a signal to review it.
+
+Once some or all of an RFC's phases are implemented, review the whole RFC against
+reality in a separate document:
+
+1. Copy this skill's `review-template.md` to `rfcs/review-rfc-NNN-<slug>.md`.
+2. Log each finding as one entry: an ID, a status from the legend, and a short
+   Problem / Analysis / Decision / Resolution. Keep it traceable — cite the
+   commit/code path and which `Decision N` / `Phase N` it relates to.
+3. A review drives the RFC: write accepted changes back into `rfc-NNN-…` and
+   update its §5 phase statuses. Every DEFERRED finding must name where it goes.
+4. Fold as you resolve: once a finding is DONE, collapse it to one-line
+   Problem + Resolution (+ ref).
+
+## Linter
+
+- `lint.mjs` is in this skill's directory (zero-dependency Node).
+- `node <this-skill-dir>/lint.mjs rfcs/*.md` validates every `rfc-NNN-*.md` and
+  skips everything else (review docs, drafts) with a `⊘` note.
+- Marks: `✓` clean · `⚠` warnings only · `✗` has errors · `⊘` skipped. Fix every
+  ERROR; WARNs are advisory. Exit code is `1` if any file has an ERROR.
 
 ## Notes
 
-- Do not hand-edit `template.md` to change the structure — it is generated from
-  `schema.mjs`, which is the single source of truth for both the template and
-  the linter.
+- Do not hand-edit `template.md`; it is generated from `schema.mjs` (the single
+  source of truth for the template and the linter).
+- The review doc is a flexible log and is not schema-linted.

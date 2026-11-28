@@ -12,6 +12,7 @@
 | `skill/schema.mjs` | **唯一真源**:章节、枚举、槽、提示、规则 |
 | `skill/lint.mjs` | 通用校验器(读 `schema.mjs`,零依赖) |
 | `skill/template.md` | **由 schema 生成**,勿手改 |
+| `skill/review-template.md` | review 文档模板(issue 跟踪式日志;非 schema-lint) |
 | `skill/SKILL.md` | 精简入口指令 |
 | `scripts/generate-template.mjs` | `schema.mjs` → `skill/template.md` |
 | `scripts/install.mjs` | 复制 `skill/` 到各 CLI 的 skill 目录 |
@@ -23,8 +24,11 @@
 ```sh
 node scripts/generate-template.mjs   # 改 schema.mjs 后重新生成模板
 node --test                          # 模板一致性 + lint 回归
-node skill/lint.mjs rfcs/*.md        # 校验 RFC
+node skill/lint.mjs rfcs/*.md        # 校验 RFC(只校验 rfc-NNN-*.md,其余跳过)
 ```
+
+命名:RFC 为 `rfcs/rfc-NNN-<slug>.md`,review 为 `rfcs/review-rfc-NNN-<slug>.md`;
+linter 按文件名只校验 `rfc-NNN-*.md`,review/草稿以 `⊘` 跳过。
 
 改 `schema.mjs` 是唯一入口;`template.md` 与 `lint.mjs` 都从它派生,一致性由测试守护
 (改了 schema 忘了重新生成 → `node --test` 失败,与 mmt 的 dist bundle 一致性测试同套路)。

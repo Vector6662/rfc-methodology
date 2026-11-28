@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { renderTemplate } from '../scripts/generate-template.mjs';
-import { lint } from '../skill/lint.mjs';
+import { lint, isRfcFile } from '../skill/lint.mjs';
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const templatePath = join(root, 'skill', 'template.md');
@@ -48,4 +48,12 @@ test('bad status enum and missing phase fields are caught', () => {
   ].join('\n'));
   assert.ok(r.errors.some((e) => e.includes('Status') && e.includes('one of')));
   assert.ok(r.errors.some((e) => e.includes('Verification')));
+});
+
+test('isRfcFile matches rfc-NNN files and rejects reviews/drafts', () => {
+  assert.equal(isRfcFile('rfcs/rfc-001-foo.md'), true);
+  assert.equal(isRfcFile('rfc-012-bar.md'), true);
+  assert.equal(isRfcFile('rfcs/review-rfc-001-foo.md'), false);
+  assert.equal(isRfcFile('template.md'), false);
+  assert.equal(isRfcFile('rfc-1-foo.md'), false);
 });
