@@ -1,6 +1,7 @@
 <!--
 RFC authoring rules (delete this block once filled):
 - State decisions positively ("what to do"); put "what NOT to do" in §3 or as a Decision's rejected alternative.
+- A decision may be high-level or a load-bearing design choice (data model / flow / interfaces); record the choice and its why, but don't duplicate code — full schemas / signatures / steps stay in code, the source of truth for "how".
 - Fold process into conclusion: keep only the "so …" plus one grounding fact; drop the "we worried X, then found Y" narrative.
 - Facts must be traceable and falsifiable; mark anything unsourced as "inferred", never as established fact.
 - Separate status (§5, changes) from facts (§4, stable); editing code normally touches only §5.

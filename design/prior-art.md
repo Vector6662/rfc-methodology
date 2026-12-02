@@ -39,6 +39,7 @@
 - Fowler, *Architecture Decision Record* — https://martinfowler.com/bliki/ArchitectureDecisionRecord.html
 - MADR — https://adr.github.io/madr/ · https://github.com/adr/madr
 - Zimmermann, *Y-Statements* — https://socadk.github.io/design-practice-repository/artifact-templates/DPR-ArchitecturalDecisionRecordYForm.html
+- Zimmermann, *ADR = Any Decision Record? Architecture, Design and Beyond* — https://ozimmer.ch/practices/2021/04/23/AnyDecisionRecords.html
 - Oxide, *RFD 1* — https://rfd.shared.oxide.computer/rfd/0001
 - Daniele Procida, *Diátaxis* — https://diataxis.fr/
 - *Design Docs at Google* — https://www.industrialempathy.com/posts/design-docs-at-google/

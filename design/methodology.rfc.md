@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Status | Accepted |
-| Updated | 2026-11-27 |
+| Updated | 2026-12-02 |
 | Related | prior-art.md (lineage/facts), background.md (AI-era survey & insights), madr-analysis.md (MADR mapping), ../skill/ (the deliverable) |
 
 > This file documents the methodology using the methodology's own RFC format
@@ -88,6 +88,12 @@ One `### Decision N` per decision, carrying Decision / Basis / Rejected alternat
 **Basis**: real verification happens after implementation; an independent issue-tracking log keeps findings addressable and drives RFC updates (pattern proven in prior use). The linter skips review docs by name. A review is user-initiated — the model must not start one unprompted.
 **Rejected alternatives**: fold review findings into the RFC itself (bloats it, mixes decisions with transient findings); schema-lint reviews (a flexible log gains little).
 **Side effects**: a review and its RFC can drift → the review must write accepted changes back into the RFC.
+
+### Decision 11: Decisions span the spectrum down to load-bearing design choices; full specs stay in code
+
+**Basis**: code is the source of truth for "how", and design docs that mirror it rot through implementation/review/bug-fix; the durable, non-regenerable asset is the "why". A decision is one concept across architectural → design → implementation (Zimmermann, "ADR = Any Decision Record"); the test for §2 is a significance threshold — load-bearing (non-obvious / hard to reverse / its why would otherwise be lost) — not a category.
+**Rejected alternatives**: a separate design-doc genre/section (rots, double-maintenance); sub-typing decisions as architectural/design/implementation (fuzzy boundaries, ceremony, no payoff).
+**Side effects**: authors must judge "load-bearing"; a §2 folding rule encodes the threshold so any model applies it the same way.
 
 ## 3. Scope & Non-goals
 
