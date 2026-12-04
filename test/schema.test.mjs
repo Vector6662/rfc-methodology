@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { renderTemplate } from '../scripts/generate-template.mjs';
-import { lint, isRfcFile } from '../skill/lint.mjs';
+import { lint, looksLikeRfc } from '../skill/lint.mjs';
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const templatePath = join(root, 'skill', 'template.md');
@@ -50,10 +50,21 @@ test('bad status enum and missing phase fields are caught', () => {
   assert.ok(r.errors.some((e) => e.includes('Verification')));
 });
 
-test('isRfcFile matches rfc-NNN files and rejects reviews/drafts', () => {
-  assert.equal(isRfcFile('rfcs/rfc-001-foo.md'), true);
-  assert.equal(isRfcFile('rfc-012-bar.md'), true);
-  assert.equal(isRfcFile('rfcs/review-rfc-001-foo.md'), false);
-  assert.equal(isRfcFile('template.md'), false);
-  assert.equal(isRfcFile('rfc-1-foo.md'), false);
+test('looksLikeRfc keys on a Status metadata row, not the filename', () => {
+  assert.equal(looksLikeRfc('# t\n\n| Status | Draft |\n'), true);
+  assert.equal(looksLikeRfc('# 032 / P1\n| Status | Implemented（…） |\n'), true);
+  assert.equal(looksLikeRfc('# Review\n| RFC | rfc-001-x.md |\nStatus legend: OPEN …\n'), false);
+  assert.equal(looksLikeRfc('# just notes\nhello\n'), false);
+});
+
+test('a missing optional slot (Side effects) does not warn, but Rejected alternatives does', () => {
+  const noSideEffects = [
+    '# t', '| Status | Accepted |', '| Updated | 2026-12-04 |', '| Related | x |',
+    '## 1. x', 'p',
+    '## 2. Decisions', '### Decision 1: do x', '**Basis**: f', '**Rejected alternatives**: none',
+    '## 3. x', 'x', '## 4. x', 'x',
+    '## 5. s', 'Overall:Implemented', '### Phase 1: p', '- Status:Verified', '- Verification: t',
+    '## 6. x', 'x',
+  ].join('\n');
+  assert.deepEqual(lint(noSideEffects).warnings, []);
 });

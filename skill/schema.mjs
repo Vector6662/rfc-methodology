@@ -7,8 +7,9 @@ export const schema = {
   titleRequired: true,
   maxLines: 250,
 
-  // File-naming conventions. The linter uses rfcFileName to tell RFCs apart from
-  // review docs / drafts: only RFC files are validated against this schema.
+  // File-naming conventions (advisory only). The linter identifies an RFC by
+  // content — a Status metadata row (see lint.mjs looksLikeRfc) — not by name,
+  // so phase / sub-docs with an established filename still validate.
   rfcFileName: { pattern: '^rfc-\\d{3}-.+\\.md$', example: 'rfc-001-my-decision.md' },
   reviewFileName: { pattern: '^review-rfc-\\d{3}-.+\\.md$', example: 'review-rfc-001-my-decision.md' },
 

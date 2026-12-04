@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Status | Accepted |
-| Updated | 2026-12-02 |
+| Updated | 2026-12-04 |
 | Related | prior-art.md (lineage/facts), background.md (AI-era survey & insights), madr-analysis.md (MADR mapping), ../skill/ (the deliverable) |
 
 > This file documents the methodology using the methodology's own RFC format
@@ -77,11 +77,11 @@ One `### Decision N` per decision, carrying Decision / Basis / Rejected alternat
 **Rejected alternatives**: submodule install (the author prefers a global install); putting design philosophy into the skill (adds context, misleads the model).
 **Side effects**: skill and design are separated → avoid duplication via "reference, not copy".
 
-### Decision 9: Number RFCs and reviews by filename (rfc-NNN, review-rfc-NNN)
+### Decision 9: Number RFCs and reviews by filename (rfc-NNN, review-rfc-NNN); identify RFCs by content
 
-**Basis**: a stable short handle for cross-reference; the linter uses the name pattern to tell RFCs from reviews/drafts, validating only `rfc-NNN-*.md` (see `../skill/schema.mjs`).
-**Rejected alternatives**: per-RFC subdirectories with internal numbered files (heavier); no numbering (hard to cross-reference).
-**Side effects**: the author picks the next free number.
+**Basis**: numbering gives a stable short handle for cross-reference. But the linter identifies an RFC by content — a Status metadata row — not by filename, so a phase / sub-doc with an established name still validates (real multi-file RFCs can't always rename). Naming is therefore an advisory convention, not a linter gate.
+**Rejected alternatives**: gating the linter on the `rfc-NNN-*` filename (skips legitimately-named sub-docs — found in real use); per-RFC subdirectories with internal numbered files (heavier); no numbering (hard to cross-reference).
+**Side effects**: a non-RFC file that happens to carry a Status row would be validated — acceptable inside an rfcs/ directory.
 
 ### Decision 10: Reviews are a separate, non-schema-linted log, created once phases are implemented
 

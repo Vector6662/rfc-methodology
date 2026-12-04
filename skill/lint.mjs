@@ -4,7 +4,6 @@
 // Usage: node lint.mjs <rfc.md> [more.md ...]   Exit 1 if any ERROR.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { basename } from 'node:path';
 import { schema } from './schema.mjs';
 
 export function lint(text) {
@@ -72,9 +71,10 @@ export function lint(text) {
     }
     for (const b of blocks) {
       for (const slot of (r.slots ?? [])) {
-        if (!new RegExp(`\\*\\*${slot.label}\\*\\*`).test(b.text)) {
-          push(slot.required ? 'error' : (slot.severity || 'warn'), `"${b.label}" missing **${slot.label}**`);
-        }
+        if (new RegExp(`\\*\\*${slot.label}\\*\\*`).test(b.text)) continue;
+        if (slot.required) push('error', `"${b.label}" missing **${slot.label}**`);
+        else if (slot.severity === 'warn') push('warn', `"${b.label}" missing **${slot.label}**`);
+        // Truly optional slot (not required, no warn severity) → silent when absent.
       }
       for (const f of (r.fields ?? [])) {
         const mt = b.text.match(new RegExp(`${f.label}\\s*[:：]\\s*(.+)`));
@@ -96,14 +96,17 @@ export function lint(text) {
   return { errors, warnings };
 }
 
-export function isRfcFile(filename) {
-  return new RegExp(schema.rfcFileName.pattern).test(basename(filename));
+// An RFC is identified by content — a Status metadata row — not by filename, so
+// phase / sub-docs with an established name still validate. Reviews, overviews
+// and drafts have no such row and are skipped.
+export function looksLikeRfc(text) {
+  return /^\|\s*Status\s*\|/m.test(text);
 }
 
 export function lintFile(path) {
-  if (!isRfcFile(path)) return { path, skipped: true };
   let text;
   try { text = readFileSync(path, 'utf8'); } catch { return { path, errors: ['cannot read file'], warnings: [] }; }
+  if (!looksLikeRfc(text)) return { path, skipped: true };
   return { path, ...lint(text) };
 }
 
@@ -113,7 +116,7 @@ function main(argv) {
   let failed = false;
   for (const f of files) {
     const res = lintFile(f);
-    if (res.skipped) { console.log(`⊘ ${res.path} — skipped (not an ${schema.rfcFileName.example} style name)`); continue; }
+    if (res.skipped) { console.log(`⊘ ${res.path} — skipped (no "| Status | … |" row; not an RFC)`); continue; }
     const { path, errors, warnings } = res;
     if (errors.length) failed = true;
     console.log(`${errors.length ? '✗' : warnings.length ? '⚠' : '✓'} ${path}`);

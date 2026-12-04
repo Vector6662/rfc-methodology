@@ -43,13 +43,18 @@ reality in a separate document:
 ## Linter
 
 - `lint.mjs` is in this skill's directory (zero-dependency Node).
-- `node <this-skill-dir>/lint.mjs rfcs/*.md` validates every `rfc-NNN-*.md` and
-  skips everything else (review docs, drafts) with a `⊘` note.
+- `node <this-skill-dir>/lint.mjs rfcs/*.md` validates any file that has a
+  `| Status | … |` metadata row (i.e. an RFC) and skips the rest — reviews,
+  overviews, drafts — with a `⊘` note. The filename does not matter.
 - Marks: `✓` clean · `⚠` warnings only · `✗` has errors · `⊘` skipped. Fix every
   ERROR; WARNs are advisory. Exit code is `1` if any file has an ERROR.
 
 ## Notes
 
+- A large or phased initiative may split into an overview plus per-phase
+  sub-docs. Each sub-doc follows this schema and keeps its established filename;
+  its `Related` row links the overview, design basis and review, and §6 may
+  point to the review. The linter validates each by its Status row (see above).
 - Do not hand-edit `template.md`; it is generated from `schema.mjs` (the single
   source of truth for the template and the linter).
 - The review doc is a flexible log and is not schema-linted.
